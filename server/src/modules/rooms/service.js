@@ -1,3 +1,4 @@
+import { unlink } from 'node:fs/promises';
 import { AppError } from '../../shared/errors.js';
 import { fail, asText, asInt } from '../../shared/validate.js';
 import * as repo from './repo.js';
@@ -56,5 +57,19 @@ export async function remove(id) {
 //   5. return { photoUrl };
 // ═══════════════════════════════════════════════════════════════════
 export async function addPhoto(id, file) {
-  throw new AppError(501, 'NOT_IMPLEMENTED', 'Загрузка фото не реализована (день 2)');
+  let saved = false;
+  try {
+    await getById(id);
+    if (!file) fail('Добавьте файл в поле photo');
+    const updated = await repo.updatePhoto(id, '/uploads/' + file.filename);
+    if (!updated) throw new AppError(404, 'NOT_FOUND', 'Комната не найдена');
+    saved = true;
+    return { photoUrl: updated.photoUrl };
+  } finally {
+    if (!saved && file?.path) {
+      await unlink(file.path).catch(error => {
+        if (error.code !== 'ENOENT') console.error('Не удалось убрать временное фото', error);
+      });
+    }
+  }
 }
