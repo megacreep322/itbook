@@ -9,8 +9,17 @@ import * as repo from './repo.js';
 // capacity и floor - если пришли, провалидируй asInt(..., { min: 0 }).
 // Невалидные числа -> 400 (проверит stage4: capacity=abc).
 // ═══════════════════════════════════════════════════════════════════
-export async function list(filters) {
-  return repo.findAll();
+function optionalNumber(raw, label) {
+  if (raw === undefined) return null;
+  const input = asText(raw, label, { min: 1, max: 30 });
+  if (!/^\d+$/.test(input)) fail(`${label}: требуется целое число от нуля`);
+  return asInt(input, label, { max: 2147483647 });
+}
+
+export async function list({ q, capacity, floor } = {}) {
+  const search = q === undefined ? '' : asText(q, 'q', { min: 0, max: 100 });
+  const term = search ? '%' + search.replace(/[\\%_]/g, '\\$&') + '%' : null;
+  return repo.findAll({ term, capacity: optionalNumber(capacity, 'capacity'), floor: optionalNumber(floor, 'floor') });
 }
 
 export async function getById(id) {

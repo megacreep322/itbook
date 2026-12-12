@@ -14,8 +14,17 @@ const FIELDS = `id, name, capacity, floor, description,
 // is_active = true - ВСЕГДА. Только параметризованные запросы:
 // конкатенация значений в SQL = инъекция (проверит тест stage4).
 // ═══════════════════════════════════════════════════════════════════
-export async function findAll(/* filters */) {
-  const { rows } = await query(`SELECT ${FIELDS} FROM rooms WHERE is_active = true ORDER BY id`);
+export async function findAll({ term = null, capacity = null, floor = null } = {}) {
+  const { rows } = await query(
+    `SELECT ${FIELDS}
+       FROM rooms
+       WHERE is_active
+         AND ($1::text IS NULL OR name ILIKE $1 OR description ILIKE $1)
+         AND ($2::integer IS NULL OR capacity >= $2)
+         AND ($3::integer IS NULL OR floor = $3)
+       ORDER BY id`,
+    [term, capacity, floor]
+  );
   return rows;
 }
 
