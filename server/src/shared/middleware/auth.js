@@ -31,5 +31,6 @@ export function requireAuth(req, res, next) {
 // Потом аудит: grep -rn "requireRole" server/src - все админ-ручки закрыты?
 // ═══════════════════════════════════════════════════════════════════
 export const requireRole = (role) => (req, res, next) => {
-  next(); // <- заглушка: дыра, которую ты закрываешь в день 3
+  if (req.user?.role === role) return next();
+  return next(new AppError(403, 'FORBIDDEN', 'Для этого действия нужна другая роль'));
 };
