@@ -1,0 +1,13 @@
+@font-face {
+  font-family: Shonen;
+  src: url('./Shonen.otf') format('opentype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Shonen;
+  src: url('./Shonen-Bold.otf') format('opentype');
+  font-weight: 700;
+  font-display: swap;
+}

@@ -1,5 +1,4 @@
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/exo-2';
+@import './fonts/fonts.css';
 :root {
   --canvas: #120f0a;
   --panel: #3b200b;
@@ -259,10 +258,9 @@ textarea {
   --round: 12px;
   --muted: #c7b9a2;
   --shade: var(--panel);
-  font-family: 'Inter Variable', sans-serif;
+  font-family: Shonen, sans-serif;
 }
 h1, h2, h3, .brand {
-  font-family: 'Exo 2 Variable', sans-serif;
   font-weight: 700;
 }
 .hours, .agenda {
@@ -320,13 +318,14 @@ nav a.active {
   grid-template-columns: 46% 54%;
 }
 .login aside {
+  container-type: inline-size;
   order: 2;
   background:
     linear-gradient(0deg, #120f0af5, #38200b00 70%, #120f0a99),
     url('/cover.webp') center/cover;
 }
 .login aside h1 {
-  font-size: clamp(32px, 4vw, 85px);
+  font-size: min(9cqi, 85px);
   letter-spacing: -0.05em;
   margin: 12px 0;
 }
@@ -717,4 +716,8 @@ main.login {
   main.login {
     padding-bottom: 12px;
   }
+}
+
+input[type='email'], input[type='password'], .password input, .account span {
+  font-family: Arial, sans-serif;
 }
