@@ -21,8 +21,11 @@ export const useAuth = create((set) => ({
   ...readSession(),
 
   async login(email, password, name) {
-    const endpoint = name === undefined ? 'login' : 'register'
-    const data = await api('/api/auth/'+endpoint, { method: 'POST', body: {email,password,name} });
+    const endpoint = name === undefined ? 'login' : 'register';
+    const data = await api('/api/auth/' + endpoint, {
+      method: 'POST',
+      body: { email, password, name },
+    });
     localStorage.setItem(TOKEN_KEY, data.token);
     localStorage.setItem(USER_KEY, JSON.stringify(data.user));
     set({ token: data.token, user: data.user });
@@ -36,7 +39,7 @@ export const useAuth = create((set) => ({
   },
 }));
 
-window.addEventListener('session-expired', event=>{
- const session=useAuth.getState()
- if(session.token===event.detail) session.logout()
-})
+window.addEventListener('session-expired', (event) => {
+  const session = useAuth.getState();
+  if (session.token === event.detail) session.logout();
+});

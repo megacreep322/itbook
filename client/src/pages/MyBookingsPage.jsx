@@ -1,2 +1,4 @@
-import {BookingList} from '../components/BookingList'
-export function MyBookingsPage(){return <BookingList/>}
+import { BookingList } from '../components/BookingList';
+export function MyBookingsPage() {
+  return <BookingList />;
+}
