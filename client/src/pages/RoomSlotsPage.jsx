@@ -1,73 +1,80 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { api } from '../api/client.js';
-import { useAuth } from '../store/auth.js';
+import {useState,useEffect} from 'react'
+import {Link,useParams} from 'react-router-dom'
+import {ArrowLeft,RefreshCw} from 'lucide-react'
+import {useData} from '../api/useData'
+import {api} from '../api/client'
+import {useAuth} from '../store/auth'
+import {RoomImage} from '../components/RoomImage'
 
-const todayStr = () => {
-  const d = new Date();
-  const p = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
-};
-
-export function RoomSlotsPage() {
-  const { id } = useParams();
-  const token = useAuth((s) => s.token);
-  const [date, setDate] = useState(todayStr());
-  const [slots, setSlots] = useState([]);
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
-
-  const load = useCallback(() => {
-    setError('');
-    api(`/api/rooms/${id}/slots?date=${date}`, { token })
-      .then(setSlots)
-      .catch((e) => setError(e.message));
-  }, [id, date, token]);
-
-  useEffect(() => { load(); }, [load]);
-
-  async function book(slot) {
-    setMessage('');
-    setError('');
-    try {
-      await api('/api/bookings', {
-        method: 'POST',
-        token,
-        body: { roomId: Number(id), date, slot },
-      });
-      setMessage(`Слот ${slot} забронирован`);
-      load();
-    } catch (e) {
-      setError(e.message);
-    }
-  }
-
-  return (
-    <section>
-      <h1>Слоты комнаты</h1>
-      <label>
-        Дата
-        <input type="date" value={date} min={todayStr()} onChange={(e) => setDate(e.target.value)} />
-      </label>
-      {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
-      <table className="slots">
-        <thead>
-          <tr><th>Слот</th><th>Время</th><th>Статус</th><th></th></tr>
-        </thead>
-        <tbody>
-          {slots.map((s) => (
-            <tr key={s.slot} className={s.status === 'busy' ? 'slots__row--busy' : 'slots__row--free'}>
-              <td>{s.slot}</td>
-              <td>{s.label}</td>
-              <td>{s.status === 'busy' ? (s.isMine ? 'занят (моя)' : 'занят') : 'свободен'}</td>
-              <td>{s.status === 'free' && <button onClick={() => book(s.slot)}>Забронировать</button>}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {/* TODO(нед 2, дни 3-4): стилизация сетки, состояния загрузки/ошибки,
-          подсветка "моих" слотов; день 5 - сценарии (обновление, анимации) */}
-    </section>
-  );
+const clock=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Novosibirsk',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'})
+function localTime(){
+ const [date,hour]=clock.format(new Date()).split(' ')
+ return {date,hour:Number(hour)}
+}
+function offset(day,count){
+ const d=new Date(day)
+ d.setUTCDate(d.getUTCDate()+count)
+ return d.toISOString().slice(0,10)
+}
+export function RoomSlotsPage(){
+ const {id}=useParams()
+ const token=useAuth(s=>s.token)
+ const [now,setNow]=useState(localTime)
+ useEffect(()=>{
+ const timer=setInterval(()=>setNow(localTime()),30000)
+ return ()=>clearInterval(timer)
+ },[])
+ const [chosen,setChosen]=useState('')
+ const date=chosen>now.date?chosen:now.date
+ const room=useData('/api/rooms/'+id)
+ const {data,loading,error,reload}=useData('/api/rooms/'+id+'/slots?date='+date)
+ const [selection,select]=useState(null)
+ const selected=selection?.date===date?selection.slot:null
+ const [busy,setBusy]=useState(false)
+ const [notice,setNotice]=useState('')
+ const [failure,setFailure]=useState('')
+ function reset(){
+ setNotice('');setFailure('');select(null)
+ }
+ function pick(day){reset();setChosen(day)}
+ async function book(e){
+ e.preventDefault()
+ if(!selected||busy)return
+ setBusy(true)
+ setFailure('')
+ const purpose=new FormData(e.currentTarget).get('purpose')
+ try{
+ await api('/api/bookings',{token,method:'POST',body:{date,roomId:Number(id),slot:selected.slot,purpose}})
+ setNotice('Бронь подтверждена · '+date.split('-').reverse().join('.')+' · '+selected.label)
+ select(null);reload()
+ }catch(err){
+ setFailure(err.message)
+ if(err.status===409){select(null);reload()}
+ }finally{setBusy(false)}
+ }
+ return <section>
+ <Link className="row" to="/"><ArrowLeft/>К аудиториям</Link>
+ {room.error&&<p role="alert">{room.error}</p>}
+ {room.data&&<div className="summary"><RoomImage room={room.data}/><div><h1>{room.data.name}</h1><p>{room.data.description}</p><p>Этаж {room.data.floor} · Мест: {room.data.capacity}</p></div></div>}
+ <div className="toolbar"><h2>Расписание</h2><button className="quiet" disabled={busy||loading} onClick={()=>{reset();reload()}}><RefreshCw/>Обновить</button></div>
+ <label>Дата бронирования<input type="date" disabled={busy} value={date} min={now.date} max={offset(now.date,14)} onChange={event=>{if(event.target.validity.valid)pick(event.target.value)}}/></label>
+ <p>Время Новосибирска · один интервал длится час</p>
+ {error&&<p role="alert">{error}</p>}
+ {loading&&<p role="status">Обновляем расписание…</p>}
+ {notice&&<p role="status">{notice} · <Link to="/my">Мои брони</Link></p>}
+ {failure&&<p role="alert">{failure}</p>}
+ <div className="schedule">
+ <div className="hours">{data?.map(item=>{
+ const past=date===now.date&&item.slot<=now.hour
+ const locked=item.status==='busy'||past
+ return <button key={item.slot} className={item.isMine?'mine':''} disabled={busy||locked} aria-pressed={selected?.slot===item.slot} onClick={()=>{reset();select({date,slot:item})}}>
+ {item.label}<small>{item.isMine?'Моя бронь':past?'Недоступно':locked?'Занято':'Свободно'}</small></button>
+ })}</div>
+ {selected&&<form className="reserve" onSubmit={book}>
+ <h3>{selected.label}</h3>
+ <label>Цель встречи<input maxLength={200} name="purpose" placeholder="Необязательно"/></label>
+ <button disabled={busy||!room.data}>{busy?'Сохраняю…':'Забронировать'}</button>
+ <button type="button" className="quiet" disabled={busy} onClick={reset}>Отмена</button>
+ </form>}</div>
+ </section>
 }
