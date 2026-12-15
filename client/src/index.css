@@ -1,4 +1,5 @@
-@import '@fontsource-variable/golos-text';
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/exo-2';
 :root {
   --canvas: #120f0a;
   --panel: #3b200b;
@@ -122,8 +123,21 @@ nav svg,
   flex-shrink: 0;
 }
 .brand img {
-  width: 38px;
-  height: 38px;
+  display: block;
+  width: clamp(125px, 38vw, 164px);
+  height: auto;
+  filter: brightness(0) invert(75%) sepia(97%) saturate(931%) hue-rotate(339deg) brightness(105%);
+}
+.login .brand img {
+  width: clamp(158px, 25vw, 236px);
+  filter: brightness(0);
+}
+.login aside .brand {
+  width: fit-content;
+  margin: 0;
+  background: var(--action);
+  padding: 0 12px;
+  border-radius: 6px;
 }
 .brand,
 nav a {
@@ -245,7 +259,14 @@ textarea {
   --round: 12px;
   --muted: #c7b9a2;
   --shade: var(--panel);
-  font-family: 'Golos Text Variable', sans-serif;
+  font-family: 'Inter Variable', sans-serif;
+}
+h1, h2, h3, .brand {
+  font-family: 'Exo 2 Variable', sans-serif;
+  font-weight: 700;
+}
+.hours, .agenda {
+  font-variant-numeric: tabular-nums;
 }
 .shell {
   display: grid;

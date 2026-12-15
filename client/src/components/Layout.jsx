@@ -1,3 +1,4 @@
+import wordmark from '../assets/itbook.png';
 import { NavLink, Link, Outlet } from 'react-router-dom';
 import { CalendarDays, LayoutGrid, DoorOpen, BookOpen, LogOut } from 'lucide-react';
 import { useAuth } from '../store/auth';
@@ -7,8 +8,7 @@ export function Layout() {
     <div className="shell">
       <header>
         <Link to="/" className="brand">
-          <img src="/favicon.svg" alt="" />
-          ITBook
+          <img src={wordmark} alt="ITBOOK" />
         </Link>
         <nav>
           <NavLink to="/" end>

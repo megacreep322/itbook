@@ -1,3 +1,4 @@
+import wordmark from '../assets/itbook.png';
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { ArrowUpRight, Eye, EyeOff } from 'lucide-react';
@@ -31,8 +32,7 @@ export function LoginPage() {
     <main className="login">
       <aside>
         <div className="brand">
-          <img src="/favicon.svg" alt="" />
-          ITBook
+          <img src={wordmark} alt="ITBOOK" />
         </div>
         <div>
           <small>НГУЭУ • ИТ ХАБ</small>
