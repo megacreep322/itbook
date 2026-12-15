@@ -39,6 +39,7 @@ export function RoomSlotsPage() {
   const date = chosen > now.date ? chosen : now.date;
   const room = useData('/api/rooms/' + id);
   const { data, loading, error, reload } = useData('/api/rooms/' + id + '/slots?date=' + date);
+  const [freeOnly, setFreeOnly] = useState(false);
   const [selection, select] = useState(null);
   const selected = selection?.date === date ? selection.slot : null;
   const [busy, setBusy] = useState(false);
@@ -80,6 +81,9 @@ export function RoomSlotsPage() {
       setBusy(false);
     }
   }
+  const available = (data || []).filter(
+    (item) => item.status === 'free' && (date !== now.date || item.slot > now.hour),
+  );
   return (
     <section>
       <Link className="row" to="/">
@@ -125,7 +129,13 @@ export function RoomSlotsPage() {
           }}
         />
       </label>
-      <p>Время Новосибирска · один интервал длится час</p>
+      <div className="toolbar">
+        <p>Новосибирск · свободных часов: {available.length}</p>
+        <button className="quiet" aria-pressed={freeOnly} onClick={() => setFreeOnly(!freeOnly)}>
+          {freeOnly ? 'Все часы' : 'Только свободные'}
+        </button>
+      </div>
+      {data && freeOnly && !available.length && <p>На эту дату нет свободного времени.</p>}
       {error && <p role="alert">{error}</p>}
       {loading && <p role="status">Обновляем расписание…</p>}
       {notice && (
@@ -136,7 +146,7 @@ export function RoomSlotsPage() {
       {failure && <p role="alert">{failure}</p>}
       <div className="schedule">
         <div className="hours">
-          {data?.map((item) => {
+          {(freeOnly ? available : data)?.map((item) => {
             const past = date === now.date && item.slot <= now.hour;
             const locked = item.status === 'busy' || past;
             return (
