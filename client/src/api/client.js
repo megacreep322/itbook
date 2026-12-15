@@ -21,6 +21,7 @@ export async function api(path, { method = 'GET', body, token, form } = {}) {
   let data = null;
   try { data = await res.json(); } catch { /* ответ без тела */ }
   if (!res.ok) {
+    if (res.status===401 && token) window.dispatchEvent(new CustomEvent('session-expired',{detail:token}));
     throw new ApiError(res.status, data?.error?.code, data?.error?.message || res.statusText);
   }
   return data;

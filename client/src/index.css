@@ -1,4 +1,103 @@
-/* ITBook: скелет НАМЕРЕННО без стилей.
-   Вся дизайн-концепция, CSS и состояния оформления - работа недели 2
-   (ПМ.08, ПК 8.1/8.3, дни 3-4). Семантические className в разметке -
-   крючки для твоих стилей. */
+@import '@fontsource-variable/golos-text';
+:root {
+  --canvas: #120F0A;
+  --panel: #3B200B;
+  --accent: #D76F02;
+  --action: #FAA718;
+  --highlight: #FCCF46;
+  color-scheme: dark;
+  background-color: var(--canvas);
+  color: color-mix(in srgb, var(--highlight) 14%, white);
+}
+
+.header, .sidebar, thead {
+  background-color: var(--panel);
+}
+
+a, [role="alert"] {
+  color: var(--action);
+}
+
+a:hover, .header__title {
+  color: var(--highlight);
+}
+
+button {
+  color: var(--canvas);
+  background: var(--action);
+  border: 0;
+  border-radius: 4px;
+  padding: 0.65em 1em;
+}
+
+button:enabled:hover {
+  background: var(--highlight);
+}
+
+input, select, textarea {
+  background: var(--canvas);
+  color: inherit;
+  border: 1px solid var(--accent);
+  accent-color: var(--action);
+}
+
+.slots__row--busy, button:disabled {
+  background: var(--panel);
+  color: var(--highlight);
+}
+
+:focus-visible {
+  outline: 2px solid var(--highlight);
+  outline-offset: 3px;
+}
+
+
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+body{line-height:1.5}
+h1,h2,h3{line-height:1.15;overflow-wrap:anywhere}
+h1{font-size:clamp(28px,3vw,48px)}
+h2{font-size:clamp(22px,2.2vw,34px)}
+button,input,select,textarea{font:inherit;min-height:44px}
+button,nav a,.brand,.account,.row{display:flex;align-items:center;gap:9px}
+button,nav a{justify-content:center;cursor:pointer;font-size:14px;font-weight:700;transition:background .18s,transform .18s}
+button:active{transform:scale(.97)}
+button:disabled{cursor:default}
+button svg,nav svg,.row svg{width:19px;height:19px;flex-shrink:0}
+.brand img{width:38px;height:38px}
+.brand,nav a{text-decoration:none}
+.brand{color:inherit}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+.account span{max-width:145px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.account button{padding:10px}
+label{display:grid;gap:7px;font-size:14px;font-weight:650;min-width:0}
+input,select,textarea{font-weight:450;min-width:0;width:100%;border-radius:10px;padding:11px 14px}
+.login{display:grid;min-height:100dvh}
+.login aside{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(25px,4vw,72px);min-width:0}
+.login form{align-self:center;justify-self:center;display:grid;gap:20px;width:min(86%,405px)}
+.login h2{margin-bottom:10px}
+.login form>button{min-height:50px}
+.password{position:relative}
+.password input{padding-right:52px}
+.password button,.password button:enabled:hover{position:absolute;right:3px;top:2px;color:var(--muted);background:none;border:none}
+[role=alert],[role=status]{padding:14px;border:1px solid currentColor;border-radius:10px;overflow-wrap:anywhere}
+@media(max-width:740px){.login{grid-template-columns:100%;grid-template-rows:auto 1fr;gap:25px;padding:10px}.login aside{order:0;min-height:255px}.login form{width:min(94%,420px);margin:12px auto 28px}.account span{max-width:90px}nav a{padding:10px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+
+:root{--surface:#211b14;--line:#443829;--round:12px;--muted:#c7b9a2;--shade:var(--panel);font-family:'Golos Text Variable',sans-serif}
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr)}
+header{height:100dvh;position:sticky;top:0;display:flex;flex-direction:column;padding:34px 18px 22px;gap:50px;background:#1a1610;border-right:1px solid var(--line)}
+.brand{font-size:27px;font-weight:750;letter-spacing:-1px;margin-left:10px}
+nav{flex-direction:column}
+nav a{justify-content:flex-start;padding:15px 12px;border-radius:8px;color:var(--muted)}
+nav a.active{background:var(--panel);color:var(--action);box-shadow:inset 3px 0 var(--accent)}
+.account{margin-top:auto}
+.quiet,.account button{color:var(--highlight);background:transparent;border:1px solid var(--line)}
+.shell main{width:min(92%,1400px);margin:38px auto}
+.login{grid-template-columns:46% 54%}
+.login aside{order:2;background:linear-gradient(0deg,#120f0af5,#38200b00 70%,#120f0a99),url('/cover.webp') center/cover}
+.login aside h1{font-size:clamp(32px,4vw,85px);letter-spacing:-.05em;margin:12px 0}
+.login small{color:var(--highlight);letter-spacing:.18em}
+.login form{border-top:3px solid var(--action);padding-top:25px}
+@media(max-width:960px){.shell{display:block}header{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 4%}.account{margin-left:auto}nav{order:3;flex-direction:row;width:100%}nav a{flex:auto}.shell main{margin:22px auto}}

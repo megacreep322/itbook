@@ -1,32 +1,17 @@
-import { Link, Outlet, useNavigate } from 'react-router-dom';
-import { useAuth } from '../store/auth.js';
-
-export function Layout() {
-  const user = useAuth((s) => s.user);
-  const logout = useAuth((s) => s.logout);
-  const navigate = useNavigate();
-
-  return (
-    <div className="layout">
-      <header className="header">
-        <span className="header__title">ITBook - бронирование аудиторий ИТ ХАБ</span>
-        <span className="header__user">{user?.email} ({user?.role})</span>
-        <button className="header__logout" onClick={() => { logout(); navigate('/login'); }}>
-          Выйти
-        </button>
-      </header>
-      <div className="layout__body">
-        <nav className="sidebar">
-          <Link to="/">Комнаты</Link>
-          <Link to="/my">Мои брони</Link>
-          {/* TODO(нед 2, день 5): скрыть админ-пункты для роли user */}
-          <Link to="/admin/rooms">Админ: комнаты</Link>
-          <Link to="/admin/bookings">Админ: брони</Link>
-        </nav>
-        <main className="content">
-          <Outlet />
-        </main>
-      </div>
-    </div>
-  );
+import { NavLink, Link, Outlet } from 'react-router-dom'
+import { CalendarDays, LayoutGrid, DoorOpen, BookOpen, LogOut } from 'lucide-react'
+import {useAuth} from '../store/auth'
+export function Layout(){
+ const {user,logout}=useAuth()
+ return <div className="shell">
+ <header>
+ <Link to="/" className="brand"><img src="/favicon.svg" alt=""/>ITBook</Link>
+ <nav>
+ <NavLink to="/" end><LayoutGrid/>Пространства</NavLink>
+ <NavLink to="/my"><CalendarDays/>Мои брони</NavLink>
+ {user?.role==='admin'&&<><NavLink to="/admin/rooms"><DoorOpen/>Управление</NavLink><NavLink to="/admin/bookings"><BookOpen/>Все брони</NavLink></>}
+ </nav>
+ <div className="account"><span title={user?.email}>{user?.name}</span><button aria-label="Выйти" title="Выйти" onClick={logout}><LogOut/></button></div>
+ </header>
+ <main><Outlet/></main></div>
 }

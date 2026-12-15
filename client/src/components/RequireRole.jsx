@@ -1,14 +1,6 @@
-import { Outlet } from 'react-router-dom';
-
-// ═══════════════════════════════════════════════════════════════════
-// TODO(нед 2, день 5): ЗАКРОЙ ДЫРУ (клиентский аналог серверного requireRole)
-// Сейчас заглушка пропускает всех: user видит админ-страницы и получает
-// 403 от сервера на каждом запросе. Сервер - источник истины, но UX-защита
-// тоже твоя работа:
-//   1. const user = useAuth((s) => s.user);
-//   2. if (user?.role !== role) return <Navigate to="/" replace />;
-//   3. иначе <Outlet />.
-// ═══════════════════════════════════════════════════════════════════
-export function RequireRole(/* role */) {
-  return <Outlet />;
+import { Navigate, Outlet } from 'react-router-dom';
+import { useAuth } from '../store/auth.js';
+export function RequireRole({role}) {
+ const current = useAuth(state=>state.user?.role)
+ return current === role ? <Outlet/> : <Navigate to="/" replace/>
 }
